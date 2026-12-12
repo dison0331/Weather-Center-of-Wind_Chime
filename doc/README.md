@@ -97,7 +97,7 @@
 | `index.html` / `user.html` / `admin.html` / `404.html` | 允许 | 静态页面 |
 | `api.php` / `amap-js-proxy.php` | 允许 | 唯一后端对外入口 |
 | `/api/` 整个目录 | 拒绝 | `api/.htaccess`；宝塔需 Nginx 规则 |
-| `config.toml` / `config.toml.lock` / `config_backups/` / `update_backups/` | 拒绝 | 根 `.htaccess`；宝塔需 Nginx 规则 |
+| `config.toml` / `config.toml.lock` / `config_backups/` / `update_backups/` / `releases/` | 拒绝 | 根 `.htaccess`；宝塔需 Nginx 规则 |
 | `schema.sql` / `weather.db*` / `.user.ini` / `.htaccess` | 拒绝 | 根 `.htaccess`；宝塔需 Nginx 规则 |
 | `README.md` / `mulu.md` / `doc/*.md` | 拒绝 | 同上 |
 
@@ -480,6 +480,10 @@ location ^~ /api/ { return 404; }
 # 配置自动备份目录禁止直接访问（含高德 Key）
 location = /config_backups { return 404; }
 location ^~ /config_backups/ { return 404; }
+
+# 版本发布包归档目录禁止直接访问（含完整源码 ZIP）
+location = /releases { return 404; }
+location ^~ /releases/ { return 404; }
 ```
 
 修改后执行 `nginx -t` 校验并重载（宝塔面板可直接点「重载配置」）。

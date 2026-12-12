@@ -71,7 +71,7 @@
 | `index.html` / `user.html` / `admin.html` / `404.html` | 允许 | 静态页面 |
 | `api.php` / `amap-js-proxy.php` | 允许 | 唯一后端对外入口 |
 | `/api/` 整个目录 | 拒绝 | 宝塔 Nginx `location ^~ /api/`；Apache `api/.htaccess` |
-| `config.toml` / `config.toml.lock` / `config_backups/` / `update_backups/` | 拒绝 | 根 `.htaccess` 与 Nginx 规则（`.toml/.lock` + 备份目录 404） |
+| `config.toml` / `config.toml.lock` / `config_backups/` / `update_backups/` / `releases/` | 拒绝 | 根 `.htaccess` 与 Nginx 规则（`.toml/.lock` + 备份目录 404） |
 | `schema.sql` / `weather.db*` / `.user.ini` / `.htaccess` | 拒绝 | 根 `.htaccess` 与 Nginx 扩展名规则 |
 | `README.md` / `mulu.md` / `doc/*.md` | 拒绝 | 同上 |
 
@@ -84,6 +84,8 @@ location = /config_backups { return 404; }
 location ^~ /config_backups/ { return 404; }
 location = /update_backups { return 404; }
 location ^~ /update_backups/ { return 404; }
+location = /releases { return 404; }
+location ^~ /releases/ { return 404; }
 location ~* \.(db|db-wal|db-shm|sqlite|sql|md|ini|log|toml|bak|tmp|lock)$ { return 404; }
 ```
 

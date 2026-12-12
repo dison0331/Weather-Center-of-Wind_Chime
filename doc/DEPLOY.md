@@ -150,6 +150,7 @@ mulu.md          目录速查
 .codeartsdoer/   IDE 缓存与索引，不参与运行
 weather.db*      本地运行时数据库；首次部署由服务器自动创建（迁移场景除外，见第 7 节）
 update_backups/  在线更新备份（运行时生成，含配置与数据库副本）
+releases/        版本发布包归档（各版本 ZIP，不入库、不对外访问）
 ```
 
 注意：
@@ -243,6 +244,10 @@ location ^~ /config_backups/ { return 404; }
 # 在线更新备份目录禁止直接访问（含代码、配置与数据库副本）
 location = /update_backups { return 404; }
 location ^~ /update_backups/ { return 404; }
+
+# 版本发布包归档目录禁止直接访问（含完整源码 ZIP）
+location = /releases { return 404; }
+location ^~ /releases/ { return 404; }
 ```
 
 > 如需展示项目自带的 `404.html`，在站点配置的 `server` 级别加入 `error_page 404 /404.html;`（不要放进 `location` 内）。
@@ -417,6 +422,8 @@ server {
     location ^~ /api/ { return 404; }
     location = /config_backups { return 404; }
     location ^~ /config_backups/ { return 404; }
+    location = /releases { return 404; }
+    location ^~ /releases/ { return 404; }
 
     location / {
         try_files $uri $uri/ =404;
