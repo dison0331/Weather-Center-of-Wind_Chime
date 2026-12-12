@@ -35,6 +35,7 @@ mulu.md                              目录速查
 README.md                            项目简要说明
 VERSION                              当前版本定义（1.1.0.1022）
 LICENSE                              MIT License
+EULA.md                              最终用户许可协议
 CONTRIBUTORS.md                      贡献者名单与贡献方式
 ```
 
@@ -65,7 +66,7 @@ CONTRIBUTORS.md                      贡献者名单与贡献方式
 
 ## 许可证
 
-本项目采用 [MIT License](LICENSE) 发布。
+本项目采用 [MIT License](LICENSE) 发布。使用本软件及其分发版本时，还应遵守 [EULA.md](EULA.md)；源代码仍按 MIT 许可，二者冲突时以 MIT 为准。
 
 Copyright (c) 2026 风铃 (https://github.com/dison0331)
 

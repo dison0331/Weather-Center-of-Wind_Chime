@@ -51,6 +51,7 @@
 ├─ 文档与索引
 │  ├─ VERSION                 当前版本定义（1.1.0.1022，四段式）
 │  ├─ LICENSE                 MIT License
+│  ├─ EULA.md                 最终用户许可协议
 │  ├─ README.md               项目简要说明（快速开始 / 文档入口）
 │  ├─ CONTRIBUTORS.md         贡献者名单与贡献方式
 │  ├─ mulu.md                 本速查（根目录快捷入口）
@@ -132,6 +133,7 @@ Nginx 规则         宝塔 / 通用 Nginx 必须添加
 ```
 VERSION     当前版本定义（1.1.0.1022）
 LICENSE     MIT License
+EULA.md     最终用户许可协议
 CONTRIBUTORS.md  贡献者记录
 README.md   项目简要说明
 example_config.toml  配置模板（部署时复制为 config.toml）

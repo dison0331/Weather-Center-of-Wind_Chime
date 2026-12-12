@@ -18,7 +18,7 @@
 | 数据存储 | `weather.db`（SQLite）+ `config.toml` | 数据库只存用户与业务数据；配置在 TOML，不写死在代码中 |
 | 地图/天气 | 高德开放平台 | REST 接口由后端代理；JS API 密钥由后端动态注入 |
 
-安全设计核心：**前端源码与页面中不出现任何高德密钥**，所有密钥只存在于服务端 `config.toml`（位于 `/api/` 目录，整体拒绝 Web 访问）。
+安全设计核心：**前端源码与页面中不出现任何高德密钥**，所有密钥只存在于服务端根目录 `config.toml`（通过 `.toml` 拒绝规则保护，且不随 Git 分发）。
 
 ---
 
@@ -68,6 +68,7 @@
 ├─ 文档与索引
 │  ├─ VERSION              当前版本定义（1.1.0.1022，四段式）
 │  ├─ LICENSE               MIT License
+│  ├─ EULA.md               最终用户许可协议
 │  ├─ README.md             项目简要说明（快速开始 / 文档入口）
 │  ├─ CONTRIBUTORS.md       贡献者名单与贡献方式
 │  ├─ mulu.md               根目录速查入口
@@ -614,6 +615,8 @@ cp -a /www/wwwroot/weather.yousb.top/config_backups /www/backup/weather/$STAMP/ 
 
 本项目采用 [MIT License](../LICENSE) 发布。Copyright (c) 2026 风铃 (https://github.com/dison0331)。
 
+使用本软件及其分发版本还应遵守根目录 [EULA.md](../EULA.md)；EULA 是对使用行为与第三方服务合规的补充条款，不减少 MIT 许可授予的权利，二者冲突时以 MIT 为准。
+
 贡献者记录见 [CONTRIBUTORS.md](../CONTRIBUTORS.md)。
 
 第三方服务说明：
@@ -656,3 +659,4 @@ cp -a /www/wwwroot/weather.yousb.top/config_backups /www/backup/weather/$STAMP/ 
 | v1.1.0.1022 | 2026-11-20 | 用户端地图改为后台可选项：新增配置 `show_map`（默认开启），关闭后不加载高德 JS SDK 并隐藏地图面板；账号管理对当前登录账号隐藏停用/封禁操作，后端自锁判断统一按整型比较 |
 | v1.1.0.1022 | 2026-11-20 | 系统配置新增缺失键检测与「一键补键」（`admin_config_fill`）：升级后自动识别新版本新增的默认配置键，按默认值补入且不覆盖已有配置，写入前自动备份 |
 | v1.1.0.1022 | 2026-11-20 | 在线更新源支持两种模式：新增配置 `update_source_type`（默认 `manifest`），可切换为直接读取 GitHub 最新 Release；后台按类型切换地址提示，GitHub 模式自动解析 tag、ZIP 资产与发布说明（配置键 32） |
+| v1.1.0.1022 | 2026-11-20 | 根目录新增 `EULA.md` 最终用户许可协议：明确使用限制、第三方服务与天气数据免责、数据与隐私、更新回退、无担保与责任限制；EULA 不改变 MIT 许可，冲突时以 MIT 为准 |

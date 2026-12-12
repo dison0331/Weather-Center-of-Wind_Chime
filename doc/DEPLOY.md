@@ -139,6 +139,7 @@ api/.htaccess      Apache 下拒绝后端目录直接访问
 ```
 example_config.toml  配置模板（首次部署复制为 config.toml）
 VERSION          版本定义文件（1.1.0.1022）
+EULA.md          最终用户许可协议（可选，随项目分发）
 doc/             交接文档
 mulu.md          目录速查
 ```

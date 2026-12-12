@@ -63,7 +63,7 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "version": "1.1.0.1022",
+    "version": "1.1.0.1023",
     "time": "2026-11-19 10:00:00",
     "site_name": "天气中心",
     "register_enabled": true
@@ -88,7 +88,7 @@ X-RateLimit-Remaining: 59
     "language": "zh-CN",
     "auto_refresh": 300,
     "amap_ready": true,
-    "version": "1.1.0.1022",
+    "version": "1.1.0.1023",
     "server_time": "2026-11-19 10:00:00"
   }
 }
@@ -527,7 +527,7 @@ X-RateLimit-Remaining: 59
     "update_source_type": "manifest",
     "update_manifest_url": "",
     "admin_email": "",
-    "app_version": "1.1.0.1022",
+    "app_version": "1.1.0.1023",
     "timezone": "Asia/Shanghai",
     "language": "zh-CN",
     "database_path": "weather.db",
@@ -610,12 +610,12 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "current": "1.1.0.1022",
+    "current": "1.1.0.1023",
     "manifest_configured": true,
     "last_backup": {
-      "dir": "backup-20261120-153000-1.1.0.1022",
-      "from_version": "1.1.0.1022",
-      "to_version": "1.1.0.1023",
+      "dir": "backup-20261120-153000-1.1.0.1023",
+      "from_version": "1.1.0.1023",
+      "to_version": "1.1.0.1024",
       "created_at": "2026-11-20 15:30:00"
     },
     "backup_count": 2
@@ -636,10 +636,10 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "current": "1.1.0.1022",
-    "latest": "1.1.0.1023",
+    "current": "1.1.0.1023",
+    "latest": "1.1.0.1024",
     "update_available": true,
-    "release_url": "https://example.com/releases/1.1.0.1023",
+    "release_url": "https://example.com/releases/1.1.0.1024",
     "notes": "修复若干问题",
     "checked_at": "2026-11-20 15:31:00"
   }
@@ -650,8 +650,8 @@ X-RateLimit-Remaining: 59
 
 ```json
 {
-  "version": "1.1.0.1023",
-  "download_url": "https://example.com/weather-1.1.0.1023.zip",
+  "version": "1.1.0.1024",
+  "download_url": "https://example.com/weather-1.1.0.1024.zip",
   "sha256": "可选，64 位十六进制",
   "release_url": "可选，HTTPS",
   "notes": "可选，发布说明"
@@ -671,9 +671,9 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "from_version": "1.1.0.1022",
-    "current": "1.1.0.1023",
-    "backup": "backup-20261120-153000-1.1.0.1022"
+    "from_version": "1.1.0.1023",
+    "current": "1.1.0.1024",
+    "backup": "backup-20261120-153000-1.1.0.1023"
   }
 }
 ```
@@ -691,8 +691,8 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "from_version": "1.1.0.1023",
-    "current": "1.1.0.1022"
+    "from_version": "1.1.0.1024",
+    "current": "1.1.0.1023"
   }
 }
 ```
