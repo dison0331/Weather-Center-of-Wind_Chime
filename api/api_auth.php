@@ -28,6 +28,8 @@ function auth_config_public($identity)
         'language'         => get_config('language', 'zh-CN'),
         'auto_refresh'     => get_config_int('auto_refresh', 300),
         'amap_ready'       => trim((string) get_config('amap_js_key', '')) !== '',
+        'oidc_enabled'     => get_config('oidc_enabled', '0') === '1',
+        'oidc_button_text' => trim((string) get_config('oidc_button_text', '使用 SSO 登录')),
         'version'          => APP_VERSION,
         'server_time'      => date('Y-m-d H:i:s'),
     ];

@@ -63,7 +63,7 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "version": "1.1.0.1023",
+    "version": "1.1.0.2001",
     "time": "2026-11-19 10:00:00",
     "site_name": "天气中心",
     "register_enabled": true
@@ -88,11 +88,29 @@ X-RateLimit-Remaining: 59
     "language": "zh-CN",
     "auto_refresh": 300,
     "amap_ready": true,
-    "version": "1.1.0.1023",
+    "oidc_enabled": false,
+    "oidc_button_text": "使用 SSO 登录",
+    "version": "1.1.0.2001",
     "server_time": "2026-11-19 10:00:00"
   }
 }
 ```
+
+### 2.2.1 oidc_start
+
+`POST api.php?action=oidc_start`
+
+启动 SSO 登录，返回 IdP 授权地址（前端跳转到该地址）。仅在启用 SSO 且配置完整时可用。
+
+| 参数 | 必填 | 说明 |
+|------|------|------|
+| redirect | 否 | 登录成功落点：`user`（默认）或 `admin` |
+
+```json
+{ "code": 0, "message": "ok", "data": { "authorize_url": "https://sso.example.com/application/o/weather/authorize?..." } }
+```
+
+> 回调由 IdP 重定向到 `oidc-callback.php`，校验 state 后换取令牌并建立登录 Session，再 302 回 `user.html` / `admin.html`（携带 `?oidc=ok` 或 `?oidc=error&msg=...`）。
 
 ### 2.3 guest_init
 
@@ -527,7 +545,7 @@ X-RateLimit-Remaining: 59
     "update_source_type": "manifest",
     "update_manifest_url": "",
     "admin_email": "",
-    "app_version": "1.1.0.1023",
+    "app_version": "1.1.0.2001",
     "timezone": "Asia/Shanghai",
     "language": "zh-CN",
     "database_path": "weather.db",
@@ -610,11 +628,11 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "current": "1.1.0.1023",
+    "current": "1.1.0.2001",
     "manifest_configured": true,
     "last_backup": {
-      "dir": "backup-20261120-153000-1.1.0.1023",
-      "from_version": "1.1.0.1023",
+      "dir": "backup-20261120-153000-1.1.0.2001",
+      "from_version": "1.1.0.2001",
       "to_version": "1.1.0.1024",
       "created_at": "2026-11-20 15:30:00"
     },
@@ -636,7 +654,7 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "current": "1.1.0.1023",
+    "current": "1.1.0.2001",
     "latest": "1.1.0.1024",
     "update_available": true,
     "release_url": "https://example.com/releases/1.1.0.1024",
@@ -671,9 +689,9 @@ X-RateLimit-Remaining: 59
   "code": 0,
   "message": "ok",
   "data": {
-    "from_version": "1.1.0.1023",
+    "from_version": "1.1.0.2001",
     "current": "1.1.0.1024",
-    "backup": "backup-20261120-153000-1.1.0.1023"
+    "backup": "backup-20261120-153000-1.1.0.2001"
   }
 }
 ```
@@ -692,7 +710,7 @@ X-RateLimit-Remaining: 59
   "message": "ok",
   "data": {
     "from_version": "1.1.0.1024",
-    "current": "1.1.0.1023"
+    "current": "1.1.0.2001"
   }
 }
 ```

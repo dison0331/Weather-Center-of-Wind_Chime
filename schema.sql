@@ -1,6 +1,6 @@
 -- ============================================================
 -- 天气系统 · SQLite 建表脚本（SQLite 3 方言）
--- 首次请求 api.php 时由 db.php 自动执行，PRAGMA user_version = 3
+-- 首次请求 api.php 时由 db.php 自动执行，PRAGMA user_version = 4
 --
 -- 配置已迁移到根目录 config.toml，数据库只保存用户与业务数据。
 -- 旧版本升级时 db.php 会把 system_config 内容自动迁移到 config.toml，
@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS users (
     account_state TEXT    NOT NULL DEFAULT 'active', -- active / disabled / banned
     warning       TEXT    DEFAULT '',
     warned_at     TEXT    DEFAULT '',
+    oidc_sub      TEXT    DEFAULT '',  -- SSO(OIDC) 身份唯一标识(sub)
+    oidc_issuer   TEXT    DEFAULT '',  -- SSO issuer，与 oidc_sub 联合标识
     fingerprint   TEXT    DEFAULT '',
     last_ip       TEXT    DEFAULT '',
     last_login_at TEXT    DEFAULT '',
@@ -26,6 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE INDEX IF NOT EXISTS idx_users_role   ON users (role);
 CREATE INDEX IF NOT EXISTS idx_users_status ON users (status);
 CREATE INDEX IF NOT EXISTS idx_users_email  ON users (email);
+CREATE INDEX IF NOT EXISTS idx_users_oidc   ON users (oidc_issuer, oidc_sub);
 
 -- 2. 关注城市表
 CREATE TABLE IF NOT EXISTS user_cities (

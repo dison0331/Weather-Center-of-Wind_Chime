@@ -21,7 +21,7 @@ function toml_default_config()
         'site_name'             => '天气中心',
         'site_icon'             => 'favicon.svg',
         'show_map'              => '1',
-        'app_version'           => '1.1.0.1022',
+        'app_version'           => '1.1.0.2001',
         'admin_email'           => '',
         'update_source_type'    => 'manifest',
         'update_manifest_url'   => '',
@@ -55,6 +55,14 @@ function toml_default_config()
         'cache_ttl_geocode'     => '86400',
 
         'log_retain_days'       => '30',
+
+        'oidc_enabled'          => '0',
+        'oidc_issuer'           => '',
+        'oidc_client_id'        => '',
+        'oidc_client_secret'    => '',
+        'oidc_scopes'           => 'openid profile email',
+        'oidc_button_text'      => '使用 SSO 登录',
+        'oidc_auto_create'      => '1',
     ];
 }
 
@@ -81,13 +89,17 @@ function toml_config_groups()
             'cache_ttl_geocode', 'log_retain_days',
         ],
         '更新与维护' => ['update_source_type', 'update_manifest_url'],
+        'SSO / OIDC 单点登录' => [
+            'oidc_enabled', 'oidc_issuer', 'oidc_client_id', 'oidc_client_secret',
+            'oidc_scopes', 'oidc_button_text', 'oidc_auto_create',
+        ],
     ];
 }
 
 /** 布尔型配置键 */
 function toml_bool_keys()
 {
-    return ['trust_proxy', 'register_enabled', 'show_map'];
+    return ['trust_proxy', 'register_enabled', 'show_map', 'oidc_enabled', 'oidc_auto_create'];
 }
 
 /** 整数型配置键 */

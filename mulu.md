@@ -15,6 +15,7 @@
 │  ├─ 404.html                静态 404 页面
 │  ├─ api.php                 统一 API 入口（保留根目录）
 │  ├─ amap-js-proxy.php       高德 JS API 密钥代理与 SDK 加载器
+│  ├─ oidc-callback.php      SSO/OIDC 登录回调入口（IdP 授权后重定向回本站）
 │  └─ favicon.svg             默认页面图标（后台可配置）
 │
 ├─ api/                       后端模块（禁止 Web 直接访问）
@@ -30,6 +31,7 @@
 │  ├─ api_cities.php          关注城市增删改查
 │  ├─ api_admin.php           管理后台全部接口
 │  ├─ api_update.php          在线更新：清单校验、下载、全量备份、失败自动回退
+│  ├─ api_oidc.php            SSO/OIDC 登录：授权跳转、回调换 token、绑定/建号
 │  └─ .htaccess               Apache 下拒绝 Web 直接访问
 │
 ├─ 数据与部署配置
@@ -50,7 +52,7 @@
 │  └─ releases/            版本发布包归档（各版本 ZIP；不入库、不对外访问）
 │
 ├─ 文档与索引
-│  ├─ VERSION                 当前版本定义（1.1.0.1022，四段式）
+│  ├─ VERSION                 当前版本定义（1.1.0.2001，四段式）
 │  ├─ LICENSE                 MIT License
 │  ├─ EULA.md                 最终用户许可协议
 │  ├─ README.md               项目简要说明（快速开始 / 文档入口）
@@ -134,7 +136,7 @@ Nginx 规则         宝塔 / 通用 Nginx 必须添加
 ### 可选
 
 ```
-VERSION     当前版本定义（1.1.0.1022）
+VERSION     当前版本定义（1.1.0.2001）
 LICENSE     MIT License
 EULA.md     最终用户许可协议
 CONTRIBUTORS.md  贡献者记录

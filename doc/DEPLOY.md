@@ -1,6 +1,6 @@
 # 天气中心 · 部署文档
 
-> 适用版本：**V1.1.0.1022**（四段式：主版本.次版本.修订号.累加更新号） ｜ 技术栈：PHP 7.2+（推荐 7.4 / 8.0 / 8.1 / 8.2）+ SQLite + TOML + 高德开放平台
+> 适用版本：**V1.1.0.2001**（四段式：主版本.次版本.修订号.累加更新号） ｜ 技术栈：PHP 7.2+（推荐 7.4 / 8.0 / 8.1 / 8.2）+ SQLite + TOML + 高德开放平台
 >
 > 本文档是可直接照做的部署手册，覆盖 **宝塔面板（推荐）**、**Apache**、**Nginx + PHP-FPM** 三种环境。
 > 架构、模块职责与数据流见 [README.md](README.md)；接口参数见 [API.md](API.md)。
@@ -110,7 +110,7 @@ ls /www/wwwroot/weather.yousb.top
 **运行必需（根目录）：**
 
 ```
-api.php  amap-js-proxy.php
+api.php  amap-js-proxy.php  oidc-callback.php
 index.html  user.html  admin.html  404.html
 favicon.svg
 schema.sql  config.toml
@@ -123,7 +123,7 @@ api/
 ├─ config.php  toml.php
 ├─ helpers.php  db.php  auth.php  rate_limit.php  amap.php
 ├─ api_auth.php  api_weather.php  api_cities.php
-└─ api_admin.php  api_update.php
+└─ api_admin.php  api_update.php  api_oidc.php
 ```
 
 **按环境需要：**
@@ -138,7 +138,7 @@ api/.htaccess      Apache 下拒绝后端目录直接访问
 
 ```
 example_config.toml  配置模板（首次部署复制为 config.toml）
-VERSION          版本定义文件（1.1.0.1022）
+VERSION          版本定义文件（1.1.0.2001）
 EULA.md          最终用户许可协议（可选，随项目分发）
 doc/             交接文档
 mulu.md          目录速查
@@ -163,6 +163,19 @@ releases/        版本发布包归档（各版本 ZIP，不入库、不对外�
 - 不要把 `api/` 内的模块移动到根目录或改名为入口文件；
 - `.user.ini` 请使用本项目自带的修复版（旧主机路径已移除）；
 - `*.bak`、`*.zip`、`*.log` 等临时文件不要上传到站点根目录。
+
+### 4.2.1 SSO / OIDC 单点登录配置（authentik 为例）
+
+本项目作为 OIDC 客户端（RP），采用「授权码 + PKCE」流程。需在身份提供方（IdP，如 authentik）登记本应用，并在本站 `config.toml` 填入参数（均可后台「系统配置 → SSO / OIDC 单点登录」维护）：
+
+1. authentik 新建 **OAuth2/OpenID Provider**：Client type = **Confidential**；Redirect URI 填 `https://你的域名/oidc-callback.php`（必须与访问域名完全一致）；Scopes 勾选 `openid profile email`；
+2. 保存后记下 **Client ID / Client Secret**；
+3. 新建 **Application** 绑定该 Provider，记下 **slug**；
+4. 本站后台填写：`oidc_enabled=开`、`oidc_issuer=https://你的sso域名/application/o/<slug>/`、`oidc_client_id`、`oidc_client_secret`、`oidc_scopes=openid profile email`；
+5. 保存后用户端登录弹窗 / 后台登录卡片出现「使用 SSO 登录」按钮。
+
+- **账号映射**：SSO 回调按 `sub` 查找 → 按邮箱绑定已有**普通用户**账号 → 都没有则自动创建 `role=user`（可用 `oidc_auto_create` 关闭自动创建）。**管理员账号只能用账号密码登录、永不经 SSO**；若邮箱属于管理员，SSO 不会改动该管理员，而是为该邮箱创建/使用一个独立的普通用户来承载 SSO 身份。本地账号密码登录仍保留。
+- **安全**：`state` + `nonce` + PKCE(S256)；校验 `id_token` 的 iss/aud/exp/nonce；token/userinfo 端点强制 HTTPS；`oidc-callback.php` 为公开回调入口，无需额外 Nginx 拒绝规则。
 
 ### 4.3 安装 / 确认 PHP 扩展
 
@@ -299,7 +312,7 @@ https://你的域名/api.php?action=ping
   "code": 0,
   "message": "ok",
   "data": {
-    "version": "1.1.0.1022",
+    "version": "1.1.0.2001",
     "time": "2026-11-19 10:00:00",
     "site_name": "天气中心",
     "register_enabled": true
@@ -698,7 +711,7 @@ location = /admin.html {
 | `site_icon` | favicon.svg | 页面图标（URL、data:image 或相对路径） |
 | `show_map` | true | 用户端是否显示地图（关闭后不加载高德 JS SDK） |
 | `admin_email` | 空 | 管理员验证/联系邮箱（仅保存校验，不发送邮件） |
-| `app_version` | 1.1.0.1022 | 站点版本号（四段式，ping 返回） |
+| `app_version` | 1.1.0.2001 | 站点版本号（四段式，ping 返回） |
 | `timezone` | Asia/Shanghai | 时区（IANA 名称） |
 | `language` | zh-CN | 语言（zh-CN / en-US） |
 | `database_path` | weather.db | SQLite 路径；相对项目根或绝对路径 |

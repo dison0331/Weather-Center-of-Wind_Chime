@@ -112,6 +112,11 @@ function db_init()
         $pdo->exec('PRAGMA user_version = 3');
     }
 
+    if ($version < 4) {
+        migrate_users_oidc();
+        $pdo->exec('PRAGMA user_version = 4');
+    }
+
     $done = true;
 }
 
@@ -144,6 +149,26 @@ function migrate_users_schema()
          WHERE account_state IS NULL OR account_state = '' OR (status = 0 AND account_state = 'active')"
     );
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_users_email ON users (email)');
+}
+
+/**
+ * 用户表 OIDC 绑定列迁移（v3 -> v4）：
+ * oidc_sub、oidc_issuer，用于 SSO(OIDC) 登录账号绑定。
+ */
+function migrate_users_oidc()
+{
+    $pdo = db();
+    $columns = [];
+    foreach (db_all('PRAGMA table_info(users)') as $column) {
+        $columns[$column['name']] = true;
+    }
+    if (!isset($columns['oidc_sub'])) {
+        $pdo->exec("ALTER TABLE users ADD COLUMN oidc_sub TEXT DEFAULT ''");
+    }
+    if (!isset($columns['oidc_issuer'])) {
+        $pdo->exec("ALTER TABLE users ADD COLUMN oidc_issuer TEXT DEFAULT ''");
+    }
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_users_oidc ON users (oidc_issuer, oidc_sub)');
 }
 
 /**

@@ -169,7 +169,7 @@ html[data-theme="dark"] .toast{background:#2a3a56}
     </label>
     <div id="loginError" class="form-error"></div>
     <button id="loginSubmit" class="primary" type="submit">登录后台</button>
-    <div class="login-version">版本 <span id="appVersionLogin">V1.1.0.1022</span></div>
+    <div class="login-version">版本 <span id="appVersionLogin">V1.1.0.2001</span></div>
   </form>
 </div>
 
@@ -177,7 +177,7 @@ html[data-theme="dark"] .toast{background:#2a3a56}
   <header class="app-header">
     <div class="brand"><span id="brandName">天气中心</span><small>管理后台</small></div>
     <div class="spacer"></div>
-    <span id="appVersion" class="app-version">V1.1.0.1022</span>
+    <span id="appVersion" class="app-version">V1.1.0.2001</span>
     <button id="updateDetailBtn" class="hbtn plain" type="button" title="查看版本详情与在线更新">详情</button>
     <span id="adminWho" class="who"></span>
     <a class="hbtn plain" href="user.html" target="_blank" rel="noopener">用户端</a>
@@ -341,7 +341,7 @@ html[data-theme="dark"] .toast{background:#2a3a56}
           <div class="cfg-grid">
             <label class="field"><span>站点名称</span><input data-cfg="site_name" type="text" maxlength="60"></label>
             <label class="field"><span>站点图标（URL / data:image / 相对路径）</span><input data-cfg="site_icon" type="text" maxlength="4000" placeholder="favicon.svg"></label>
-            <label class="field"><span>站点版本号（四段式 X.Y.Z.N）</span><input data-cfg="app_version" type="text" maxlength="30" placeholder="1.1.0.1022"></label>
+            <label class="field"><span>站点版本号（四段式 X.Y.Z.N）</span><input data-cfg="app_version" type="text" maxlength="30" placeholder="1.1.0.2001"></label>
             <label class="field"><span>管理员验证邮箱（可选）</span><input data-cfg="admin_email" type="email" maxlength="254" placeholder="admin@example.com"></label>
             <label class="field"><span>默认城市</span><input data-cfg="default_city" type="text" maxlength="50"></label>
             <label class="field"><span>时区（IANA）</span><input data-cfg="timezone" type="text" maxlength="60" placeholder="Asia/Shanghai"></label>
@@ -365,6 +365,20 @@ html[data-theme="dark"] .toast{background:#2a3a56}
             <label class="field full"><span id="updateUrlLabel">更新清单 URL（HTTPS JSON，留空则关闭在线更新）</span><input data-cfg="update_manifest_url" type="url" maxlength="300" placeholder="https://example.com/weather-manifest.json"></label>
           </div>
           <div class="cfg-note">自定义清单需包含 version、download_url（HTTPS）；GitHub 模式直接读取最新 Release 的 tag 与 ZIP 资产。更新前自动全量备份，失败自动回退。</div>
+
+          <div class="cfg-section">SSO / OIDC 单点登录</div>
+          <div class="cfg-grid">
+            <div class="switch"><input data-cfg="oidc_enabled" id="cfgOidcEnabled" type="checkbox"><span>启用 SSO 登录</span></div>
+            <div class="switch"><input data-cfg="oidc_auto_create" id="cfgOidcAutoCreate" type="checkbox"><span>无本地账号时自动创建（role=user）</span></div>
+            <label class="field full"><span>Issuer（如 https://sso.example.com/application/o/weather/）</span><input data-cfg="oidc_issuer" type="text" maxlength="300" placeholder="https://sso.example.com/application/o/weather/"></label>
+            <label class="field"><span>Client ID</span><input data-cfg="oidc_client_id" type="text" maxlength="200" autocomplete="off"></label>
+            <label class="field full"><span>Client Secret</span>
+              <div class="pwd-wrap"><input data-cfg="oidc_client_secret" type="password" autocomplete="off"><button type="button" class="pwd-toggle" data-toggle="cfg-oidc_client_secret">显示</button></div>
+            </label>
+            <label class="field"><span>Scopes</span><input data-cfg="oidc_scopes" type="text" maxlength="200" placeholder="openid profile email"></label>
+            <label class="field"><span>登录按钮文案</span><input data-cfg="oidc_button_text" type="text" maxlength="30" placeholder="使用 SSO 登录"></label>
+          </div>
+          <div class="cfg-note">回调地址（须在 authentik Provider 中登记）：<b>https://你的域名/oidc-callback.php</b>。issuer 形如 https://sso.example.com/application/o/&lt;slug&gt;/。</div>
 
           <div class="actions-row">
             <button class="btn-s primary-s" type="submit" id="configSave" style="height:38px;padding:0 20px">保存配置</button>
@@ -1332,6 +1346,17 @@ html[data-theme="dark"] .toast{background:#2a3a56}
       showApp();
     } else {
       showLogin(state.me && state.me.type === 'user' ? '当前账号不是管理员，请使用管理员账号登录' : '');
+    }
+
+    var oidcParams = new URLSearchParams(location.search);
+    var oidcState = oidcParams.get('oidc');
+    if (oidcState === 'ok') {
+      toast('登录成功');
+    } else if (oidcState === 'error') {
+      toast(oidcParams.get('msg') || 'SSO 登录失败');
+    }
+    if (oidcState) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* 忽略 */ }
     }
   }
 

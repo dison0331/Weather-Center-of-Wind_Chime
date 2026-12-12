@@ -198,7 +198,7 @@ html[data-theme="dark"] .toast{background:#2a3a56}
       <span>当前时间：<b id="serverTime">--</b></span>
       <span>上次更新：<b id="lastUpdate">--</b></span>
       <span id="cacheFlag">缓存：--</span>
-      <span>版本：<b id="appVersion">V1.1.0.1022</b></span>
+      <span>版本：<b id="appVersion">V1.1.0.2001</b></span>
     </div>
   </section>
 </main>
@@ -217,6 +217,7 @@ html[data-theme="dark"] .toast{background:#2a3a56}
       <div id="authError" class="form-error"></div>
       <button id="authSubmit" class="submit" type="submit">登录</button>
     </form>
+    <button type="button" id="ssoLoginBtn" hidden style="margin-top:10px;width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--accent);font-size:15px;font-weight:600;cursor:pointer">使用 SSO 登录</button>
     <div id="authTip" class="form-tip">登录后享受账号级更高请求配额，并可关注城市。</div>
   </div>
 </div>
@@ -806,6 +807,21 @@ html[data-theme="dark"] .toast{background:#2a3a56}
 
   $('loginBtn').addEventListener('click', function () { openModal('login'); });
   $('registerBtn').addEventListener('click', function () { openModal('register'); });
+  $('ssoLoginBtn').addEventListener('click', async function () {
+    var btn = this;
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '跳转中…';
+    try {
+      var res = await rawApi('oidc_start', { redirect: 'user' }, 'POST');
+      if (res && res.authorize_url) { window.location.href = res.authorize_url; return; }
+      throw new Error('未获取到授权地址');
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = label;
+      toast(e.message || 'SSO 登录失败');
+    }
+  });
   $('modalClose').addEventListener('click', closeModal);
   $('modalMask').addEventListener('click', function (event) {
     if (event.target === $('modalMask')) closeModal();
@@ -884,6 +900,11 @@ html[data-theme="dark"] .toast{background:#2a3a56}
     document.documentElement.lang = state.config.language || 'zh-CN';
     $('registerBtn').hidden = !state.config.register_enabled;
     $('tabRegister').hidden = !state.config.register_enabled;
+    var ssoBtn = $('ssoLoginBtn');
+    if (ssoBtn && state.config.oidc_enabled) {
+      ssoBtn.hidden = false;
+      ssoBtn.textContent = state.config.oidc_button_text || '使用 SSO 登录';
+    }
     document.title = (state.config.site_name || '天气中心');
     var brandName = $('brandName');
     if (brandName) brandName.textContent = state.config.site_name || '天气中心';
@@ -924,6 +945,17 @@ html[data-theme="dark"] .toast{background:#2a3a56}
       queryCity(saved.city, saved.adcode || '');
     } else {
       queryCity(state.config.default_city || '深圳');
+    }
+
+    var oidcParams = new URLSearchParams(location.search);
+    var oidcState = oidcParams.get('oidc');
+    if (oidcState === 'ok') {
+      toast('登录成功');
+    } else if (oidcState === 'error') {
+      toast(oidcParams.get('msg') || 'SSO 登录失败');
+    }
+    if (oidcState) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* 忽略 */ }
     }
 
     setInterval(function () {

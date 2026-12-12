@@ -1,6 +1,6 @@
 # 天气中心 · 系统设计与交接文档
 
-> 版本：V1.1.0.1022（四段式：主版本.次版本.修订号.累加更新号） ｜ 技术栈：原生 HTML/CSS/JS + PHP 7.2+（推荐 7.4/8.x）+ SQLite + TOML ｜ 数据源：高德开放平台
+> 版本：V1.1.0.2001（四段式：主版本.次版本.修订号.累加更新号） ｜ 技术栈：原生 HTML/CSS/JS + PHP 7.2+（推荐 7.4/8.x）+ SQLite + TOML ｜ 数据源：高德开放平台
 >
 > 本文档面向后续开发者与接手人员，涵盖目录结构、模块职责、数据库设计、鉴权限流、调用关系、数据流向、部署与安全注意事项。
 > 根目录 [README.md](../README.md) 提供简要说明与快速开始。
@@ -35,6 +35,7 @@
 │  ├─ 404.html              静态 404 页面
 │  ├─ api.php               统一入口：CORS → Session → 身份识别 → 黑名单 → 鉴权 → 限流 → 路由 → 日志 → 统一 JSON（保留在根目录）
 │  ├─ amap-js-proxy.php     JS API 安全配置输出 + SDK 动态加载器（密钥运行时注入）
+│  ├─ oidc-callback.php     SSO/OIDC 登录回调入口（授权后 IdP 重定向回本站）
 │  └─ favicon.svg           默认页面图标（后台 site_icon 可覆盖）
 │
 ├─ api/                     后端模块（禁止 Web 直接访问）
@@ -50,6 +51,7 @@
 │  ├─ api_cities.php        关注城市增删改查
 │  ├─ api_admin.php         管理后台全部接口
 │  ├─ api_update.php        在线更新：清单校验、下载、全量备份、失败自动回退
+│  ├─ api_oidc.php          SSO/OIDC 单点登录：发现、授权、回调换 token、绑定/建号
 │  └─ .htaccess             Apache 下拒绝 Web 直接访问 api/ 目录
 │
 ├─ 数据与部署配置
@@ -67,7 +69,7 @@
 │  └─ releases/            版本发布包归档（各版本 ZIP，不入库、不对外访问）
 │
 ├─ 文档与索引
-│  ├─ VERSION              当前版本定义（1.1.0.1022，四段式）
+│  ├─ VERSION              当前版本定义（1.1.0.2001，四段式）
 │  ├─ LICENSE               MIT License
 │  ├─ EULA.md               最终用户许可协议
 │  ├─ README.md             项目简要说明（快速开始 / 文档入口）
@@ -132,6 +134,7 @@
 | `api/api_cities.php` | `city_*` 处理函数 + 路由数组 | `api/db.php` |
 | `api/api_admin.php` | `adm_*` 处理函数 + 路由数组 | `api/db.php`、`api/auth.php` |
 | `api/api_update.php` | `admin_update_*` 处理函数 + 路由数组：清单校验、下载、全量备份、代码替换、健康检查与回退 | `api/db.php`、`api/toml.php`、`api/helpers.php` |
+| `api/api_oidc.php` | `oidc_*` 处理函数 + 路由数组：OIDC 发现、授权跳转(`oidc_start`)、回调换 token、userinfo、按 sub/邮箱绑定或建号、建立 Session | `api/db.php`、`api/auth.php`、`api/helpers.php` |
 | `amap-js-proxy.php` | 根目录入口：读取 JS Key / 安全密钥，输出 `window._AMapSecurityConfig` 与 `window.__AMap_READY` | `api/db.php`、`api/amap.php` |
 
 > 路由模块约定：每个 `api/api_*.php` 末尾 `return [...]`，键为 action 名，值为 `['auth' => public|guest_token|user|admin, 'rate' => bool, 'amap' => bool, 'handler' => callable]`。根目录 `api.php` 用 `array_merge` 合并，便于按模块扩展。
@@ -147,15 +150,15 @@
 
 建表 SQL 全文见根目录 [`schema.sql`](../schema.sql)。首次请求 `api.php` 时自动执行：
 
-- 新库：`PRAGMA user_version` 0 → 1（建表）→ 2（配置迁移）→ 3（用户字段迁移）；
-- 旧库：自动补配置并升级用户表字段（`email` / `account_state` / `warning` / `warned_at`），最终版本 3；
+- 新库：`PRAGMA user_version` 0 → 1（建表）→ 2（配置迁移）→ 3（用户字段迁移）→ 4（OIDC 绑定列）；
+- 旧库：自动补配置并升级用户表字段（`email` / `account_state` / `warning` / `warned_at`）与 OIDC 绑定列（`oidc_sub` / `oidc_issuer`），最终版本 4；
 - 迁移完成并确认无误后，可手动执行 `DROP TABLE IF EXISTS system_config;`。
 
 ### 4.2 核心数据表
 
 | 表 | 关键字段 | 说明 |
 |----|----------|------|
-| `users` | `id, username(UNIQUE), password_hash, role(user/admin), status(1/0), email, account_state, warning, warned_at, fingerprint, last_ip, last_login_at, created_at` | 账号表；`status=0` 表示停用或封禁，细分状态见 `account_state`（active/disabled/banned） |
+| `users` | `id, username(UNIQUE), password_hash, role(user/admin), status(1/0), email, account_state, warning, warned_at, oidc_sub, oidc_issuer, fingerprint, last_ip, last_login_at, created_at` | 账号表；`status=0` 表示停用或封禁，细分状态见 `account_state`（active/disabled/banned）；`oidc_sub`/`oidc_issuer` 用于 SSO 绑定 |
 | `user_cities` | `id, user_id, adcode, city_name, sort_order, created_at`，`UNIQUE(user_id, city_name)` | 关注城市；`sort_order` 用于排序权重 |
 | `access_logs` | `id, created_at, ts, ip, fingerprint, user_id, action, method, status, code, elapsed_ms, ua` | 访问日志；限流统计、看板趋势、后台日志均基于此表 |
 
@@ -178,7 +181,7 @@
 | `site_icon` | favicon.svg | 页面图标（URL、data:image 或相对路径） |
 | `show_map` | true | 用户端是否显示地图；关闭后不加载高德 JS SDK |
 | `admin_email` | 空 | 管理员验证/联系邮箱；仅保存与格式校验，不包含 SMTP 发信 |
-| `app_version` | 1.1.0.1022 | 站点版本号（四段式）；`ping` 返回该值 |
+| `app_version` | 1.1.0.2001 | 站点版本号（四段式）；`ping` 返回该值 |
 | `update_source_type` | manifest | 更新源类型：`manifest` 自建 JSON 清单 / `github` 直接读取 GitHub 最新 Release |
 | `update_manifest_url` | 空 | 自建清单 HTTPS 地址，或 GitHub 仓库地址（按 `update_source_type`）；空表示关闭在线更新 |
 | `timezone` | Asia/Shanghai | PHP 时区（IANA 名称） |
@@ -643,7 +646,7 @@ cp -a /www/wwwroot/weather.yousb.top/config_backups /www/backup/weather/$STAMP/ 
 | Y | 修订号 | 小版本更新 |
 | Z | 累加更新号 | 每次构建或发布递增的累计序号 |
 
-- 当前版本：`V1.1.0.1022`（存储与接口：`1.1.0.1022`）
+- 当前版本：`V1.1.0.2001`（存储与接口：`1.1.0.2001`）
 - 版本定义文件：根目录 `VERSION`
 - 对外展示：README、doc 文档、管理后台页头与登录页、用户端状态栏、入口页、`ping` / `config_public`
 - 兼容策略：后台允许保存旧三段值 `X.Y.Z`，新填写值使用四段；历史变更记录保留原始格式
@@ -665,3 +668,4 @@ cp -a /www/wwwroot/weather.yousb.top/config_backups /www/backup/weather/$STAMP/ 
 | v1.1.0.1022 | 2026-11-20 | 系统配置新增缺失键检测与「一键补键」（`admin_config_fill`）：升级后自动识别新版本新增的默认配置键，按默认值补入且不覆盖已有配置，写入前自动备份 |
 | v1.1.0.1022 | 2026-11-20 | 在线更新源支持两种模式：新增配置 `update_source_type`（默认 `manifest`），可切换为直接读取 GitHub 最新 Release；后台按类型切换地址提示，GitHub 模式自动解析 tag、ZIP 资产与发布说明（配置键 32） |
 | v1.1.0.1022 | 2026-11-20 | 根目录新增 `EULA.md` 最终用户许可协议：明确使用限制、第三方服务与天气数据免责、数据与隐私、更新回退、无担保与责任限制；EULA 不改变 MIT 许可，冲突时以 MIT 为准 |
+| v1.1.0.2001 | 2026-12-13 | 新增 SSO / OIDC 单点登录（authentik 等）：授权码 + PKCE 流程；根目录 `oidc-callback.php` 回调入口与 `api/api_oidc.php` 模块（`oidc_start` 路由）；新增 `oidc_enabled/oidc_issuer/oidc_client_id/oidc_client_secret/oidc_scopes/oidc_button_text/oidc_auto_create` 7 项配置（配置键 32→39）；SSO 用户按 sub → 邮箱绑定 → 自动创建（role=user）；`users` 表新增 `oidc_sub`/`oidc_issuer`（数据库 user_version 3→4）；用户端登录弹窗与后台登录卡片新增「使用 SSO 登录」按钮 |

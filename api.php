@@ -97,14 +97,15 @@ $routes = array_merge(
     require API_DIR . '/api_weather.php',
     require API_DIR . '/api_cities.php',
     require API_DIR . '/api_admin.php',
-    require API_DIR . '/api_update.php'
+    require API_DIR . '/api_update.php',
+    require API_DIR . '/api_oidc.php'
 );
 
 $action = (string) param('action', '');
 $identity = guest_base_identity();
 
 // 公开初始化接口允许携带过期/失效令牌重新初始化
-$lenientActions = ['guest_init', 'ping', 'config_public', 'login', 'register', 'admin_login', 'me', 'logout'];
+$lenientActions = ['guest_init', 'ping', 'config_public', 'login', 'register', 'admin_login', 'me', 'logout', 'oidc_start'];
 try {
     $identity = identify();
 } catch (ApiError $e) {

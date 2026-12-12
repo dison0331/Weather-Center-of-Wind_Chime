@@ -17,7 +17,7 @@
 site_name = "天气中心"
 site_icon = "favicon.svg"           # 页面图标：URL、data:image/... 或相对路径
 show_map = true                     # 用户端是否显示地图（关闭后不再加载高德 JS SDK）
-app_version = "1.1.0.1022"          # 四段式：主版本.次版本.修订号.累加更新号
+app_version = "1.1.0.2001"          # 四段式：主版本.次版本.修订号.累加更新号
 admin_email = ""                    # 管理员验证/联系邮箱（可选）
 timezone = "Asia/Shanghai"          # IANA 时区，例如 Asia/Shanghai
 language = "zh-CN"                  # zh-CN / en-US
@@ -61,3 +61,12 @@ log_retain_days = 30                # 日志 / 调用记录保留天数
 # ===== 更新与维护 =====
 update_source_type = "github"     # manifest=自建 JSON 清单；github=直接读取 GitHub 最新 Release
 update_manifest_url = ""            # manifest 填清单 HTTPS 地址；github 填仓库地址；留空则关闭
+
+# ===== SSO / OIDC 单点登录（authentik 等）=====
+oidc_enabled = false                # 是否启用 SSO 登录按钮
+oidc_issuer = ""                    # 例如 https://sso.example.com/application/o/weather/
+oidc_client_id = ""                 # authentik Provider 的 Client ID
+oidc_client_secret = ""             # authentik Provider 的 Client Secret（机密，勿泄露）
+oidc_scopes = "openid profile email"  # 申请的 scope
+oidc_button_text = "使用 SSO 登录"   # 登录按钮文案
+oidc_auto_create = true             # SSO 用户无本地账号时是否自动创建（role=user）

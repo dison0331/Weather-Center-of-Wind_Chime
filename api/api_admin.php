@@ -440,6 +440,11 @@ function adm_config_save($identity)
         'amap_web_secret'       => 200,
         'amap_js_key'           => 200,
         'amap_js_security_code' => 200,
+        'oidc_issuer'           => 300,
+        'oidc_client_id'        => 200,
+        'oidc_client_secret'    => 200,
+        'oidc_scopes'           => 200,
+        'oidc_button_text'      => 30,
     ];
     $enumFields = [
         'register_enabled' => ['0', '1'],
@@ -447,6 +452,8 @@ function adm_config_save($identity)
         'update_source_type' => ['manifest', 'github'],
         'trust_proxy'      => ['0', '1'],
         'language'         => ['zh-CN', 'en-US'],
+        'oidc_enabled'     => ['0', '1'],
+        'oidc_auto_create' => ['0', '1'],
     ];
     $numberRanges = [
         'auto_refresh'          => [30, 86400],
