@@ -63,7 +63,8 @@
 │  ├─ weather.db            SQLite 主库
 │  ├─ weather.db-wal        WAL 模式预写日志
 │  ├─ weather.db-shm        共享内存索引
-│  └─ update_backups/       在线更新全量备份（代码/配置/数据库，保留最近 5 份）
+│  ├─ update_backups/       在线更新全量备份（代码/配置/数据库，保留最近 5 份）
+│  └─ releases/            版本发布包归档（各版本 ZIP，不入库、不对外访问）
 │
 ├─ 文档与索引
 │  ├─ VERSION              当前版本定义（1.1.0.1022，四段式）
@@ -108,7 +109,7 @@
 - **必需（api/ 目录）**：`config.php`、`toml.php`、`helpers.php`、`db.php`、`auth.php`、`rate_limit.php`、`amap.php`、`api_auth.php`、`api_weather.php`、`api_cities.php`、`api_admin.php`、`api_update.php`；
 - **按环境需要**：`.htaccess` 与 `api/.htaccess`（Apache）、`.user.ini`（宝塔/PHP-FPM 建议）、Nginx 规则（宝塔/通用 Nginx 必须）；
 - **可选**：`LICENSE`、`README.md`、`CONTRIBUTORS.md`、`VERSION`、`example_config.toml`、`doc/`、`mulu.md`；
-- **不要上传**：`.codeartsdoer/`、`.git/`、`.gitignore`、`config_backups/`、`config_backups/.snapshot`、`update_backups/`、本地生成的 `weather.db*`（迁移场景除外）。
+- **不要上传**：`.codeartsdoer/`、`.git/`、`.gitignore`、`config_backups/`、`config_backups/.snapshot`、`update_backups/`、`releases/`、本地生成的 `weather.db*`（迁移场景除外）。
 
 详细步骤见 [DEPLOY.md 4.2](DEPLOY.md#42-上传文件)。
 

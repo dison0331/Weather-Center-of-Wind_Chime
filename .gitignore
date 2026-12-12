@@ -12,6 +12,9 @@ config.toml.lock
 /update_backups/*
 !/update_backups/.htaccess
 
+# 版本发布包归档（各版本 ZIP，不入库）
+/releases/*
+
 # 工具与日志
 /.codeartsdoer/
 *.log

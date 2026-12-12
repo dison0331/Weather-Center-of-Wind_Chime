@@ -46,7 +46,8 @@
 │  ├─ config.toml.lock    配置写入文件锁（根目录，扩展名规则拒绝）
 │  ├─ config_backups/      自动备份目录（含 .htaccess 保护；保留最近 20 份）
 │  │  └─ .snapshot         外部修改检测快照
-│  └─ update_backups/      在线更新全量备份（代码/配置/数据库；保留最近 5 份）
+│  ├─ update_backups/      在线更新全量备份（代码/配置/数据库；保留最近 5 份）
+│  └─ releases/            版本发布包归档（各版本 ZIP；不入库、不对外访问）
 │
 ├─ 文档与索引
 │  ├─ VERSION                 当前版本定义（1.1.0.1022，四段式）
@@ -152,6 +153,7 @@ config.toml.lock  运行时生成
 config_backups/  自动备份目录
 config_backups/.snapshot  配置修改检测快照
 update_backups/  在线更新备份目录（含代码、配置与数据库副本）
+releases/        版本发布包归档（各版本 ZIP，不入库、不对外访问）
 ```
 
 ## 5. 结构约定
